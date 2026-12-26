@@ -11,7 +11,8 @@
     "predev": "node scripts/copy-vad-assets.mjs",
     "prebuild": "node scripts/copy-vad-assets.mjs",
     "fake": "node scripts/fake-sarvam.mjs",
-    "dev:fake": "node scripts/dev-fake.mjs"
+    "dev:fake": "node scripts/dev-fake.mjs",
+    "check": "node --env-file-if-exists=.env.local scripts/check-provider.mjs"
   },
   "dependencies": {
     "@ricky0123/vad-web": "^0.0.31",

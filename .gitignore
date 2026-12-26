@@ -8,3 +8,5 @@ next-env.d.ts
 *.tsbuildinfo
 .claude/
 public/vad/
+check-output/
+/INTERVIEW-NOTES.md
