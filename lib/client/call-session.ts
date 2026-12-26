@@ -30,7 +30,7 @@ export type CallView = {
 export const IDLE: CallView = { status: "idle", label: "", lines: [], handoff: null, error: null, micOn: false };
 
 // Tuning. These numbers decide how the call feels.
-const PAUSE_MS = 600; // silence that means "I have finished talking"
+const PAUSE_MS = 500; // silence that means "I have finished talking"
 const SILENCE_MS = 10_000; // quiet time before Aria checks in, then before she hangs up
 const NO_REPLY_MS = 20_000; // give up on the server after this
 const LISTENING = { positiveSpeechThreshold: 0.5, negativeSpeechThreshold: 0.35, minSpeechMs: 160 };
