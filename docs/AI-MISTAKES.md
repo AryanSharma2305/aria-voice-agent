@@ -11,4 +11,6 @@ A running log. Add a line whenever Claude, or Aria, gets something wrong while y
 | 26 Dec | Aria kept replying in Hinglish after the customer switched to English. | First conversation with the real AI. The instruction was in the prompt, but she copied her older replies. | The language is now repeated beside the customer's newest words. |
 | 26 Dec | Aria said "I will cancel it" just before asking "shall I cancel it?". Nothing was cancelled, because the code waited for a yes. | Same conversation. | Told her to use tools without talking first. |
 | 26 Dec | Aria used feminine Hindi (चाहती हैं) for a customer she knew nothing about. | Same conversation. | The prompt now gives neutral phrases to use. |
+| 26 Dec | Aria said a shipped order cannot be cancelled, then offered to try cancelling it. | My second voice test, asking about ORD-105. The code would have refused anyway. | She is now told never to offer it when can_cancel is false. |
+| 26 Dec | Replies took 2.1 to 2.5 seconds. Claude had estimated about 1.5. | The response times shown in my voice test. | Transcription starts during the pause, and database reads run at the same time. |
 | | | | |
