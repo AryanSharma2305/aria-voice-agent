@@ -8,4 +8,7 @@ A running log. Add a line whenever Claude, or Aria, gets something wrong while y
 | 26 Dec | The starting idea, Vapi, could not clearly change speed during a call. | Checking the brief's mid-call rule against Vapi's support threads. | Built a pipeline on Sarvam instead. |
 | 26 Dec | The pretend provider Claude wrote crashed when a browser simply opened its address. | It stopped during the first test run. | It now answers plain page visits. |
 | 26 Dec | Claude's first interruption code could mark the wrong reply as "interrupted". | Rereading the code before running it. | The session now remembers which transcript line belongs to the current reply. |
+| 26 Dec | Aria kept replying in Hinglish after the customer switched to English. | First conversation with the real AI. The instruction was in the prompt, but she copied her older replies. | The language is now repeated beside the customer's newest words. |
+| 26 Dec | Aria said "I will cancel it" just before asking "shall I cancel it?". Nothing was cancelled, because the code waited for a yes. | Same conversation. | Told her to use tools without talking first. |
+| 26 Dec | Aria used feminine Hindi (चाहती हैं) for a customer she knew nothing about. | Same conversation. | The prompt now gives neutral phrases to use. |
 | | | | |

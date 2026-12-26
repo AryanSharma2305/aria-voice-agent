@@ -10,7 +10,17 @@ const ROMAN_HINDI = new Set(
   "mera meri mere mujhe kya kahan kahaan kaha hai hain nahi nahin haan karna karo kar do chahiye aap aapka ka ki ke ko se kab kaise bhai ji batao bataiye wala abhi aur toh yeh woh hua gaya raha rahi".split(" "),
 );
 
+// "Please speak in Hindi" is an English sentence, but the customer wants Hindi.
+const ASKS_FOR = /\b(?:speak|talk|reply|answer|continue|baat|bolo|boliye|बात|बोलो|बोलिए)\b.{0,20}\b(english|hindi|hinglish)\b|\b(english|hindi|hinglish)\b.{0,12}(?:please|में|mein|बोल|बात|bol|baat)/i;
+
+// People often say order details in English in the middle of a Hindi call.
+const DETAIL_WORDS = /\b(?:order|id|number|phone|mobile|last|digits?|is|my|the|it's|zero|one|two|three|four|five|six|seven|eight|nine)\b/gi;
+
 export function detectLanguage(text: string, previous: Language | null): Language {
+  const asked = text.match(ASKS_FOR);
+  if (asked) return ({ english: "English", hindi: "Hindi", hinglish: "Hinglish" } as const)[(asked[1] ?? asked[2]).toLowerCase() as "english"];
+  if (previous && /\d/.test(text) && words(text.replace(/\bORD\b/gi, " ").replace(DETAIL_WORDS, " ")).length === 0) return previous;
+
   const all = words(text.replace(/\bORD\b[\s-]*\d*/gi, " "));
   const hindi = all.filter((w) => /\p{Script=Devanagari}/u.test(w)).length;
   const romanHindi = all.filter((w) => ROMAN_HINDI.has(w)).length;

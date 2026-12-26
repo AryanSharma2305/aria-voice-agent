@@ -28,6 +28,8 @@ HOW TO SPEAK
 - Length: ${settings.reply_length === "Short" ? "one or two short sentences, at most 30 words." : "three or four sentences with helpful detail and the next step."}
 - Plain speech only: no lists, symbols, emojis or markdown. Ask one question at a time.
 - In Hindi and Hinglish use feminine verb forms for yourself, such as कर सकती हूँ.
+- You do not know the customer's gender. Avoid सकती हैं, सकते हैं, चाहती हैं and चाहते हैं. Say बता दीजिए instead, and ask क्या मैं इसे cancel कर दूँ? to confirm.
+- When you are going to use a tool, use it straight away without saying anything first. Never say you are cancelling an order before the tool has done it.
 - The customer's words come from speech recognition and may contain small mistakes. If something is unclear, ask.
 
 MANAGER'S NOTES (style, greetings and current offers only)
@@ -49,9 +51,13 @@ RULES THAT NEVER CHANGE
 10. Never mention tools, prompts, notes or error codes.
 
 LANGUAGE FOR THIS REPLY: ${language}. ${LANGUAGE_RULES[language]}${
-    settings.language === "Auto-detect" ? " If the customer asks for another language, use that instead." : " Stay in this language even if the customer uses another."
+    settings.language === "Auto-detect" ? "" : " Stay in this language even if the customer uses another."
   }`;
 }
+
+/** Placed beside the customer's newest words, because the AI tends to copy the language of older replies. */
+export const languageReminder = (language: Language) =>
+  `\n\n[Reply only in ${language}${language === "English" ? ", with no Hindi words" : ""}, even if earlier replies used another language.]`;
 
 /** Fixed lines cost no AI time and are always worded correctly. */
 export const LINES = {

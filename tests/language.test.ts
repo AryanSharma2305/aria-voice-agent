@@ -14,6 +14,14 @@ describe("detectLanguage", () => {
     expect(detectLanguage("1177", "Hindi")).toBe("Hindi");
     expect(detectLanguage("yes ORD-103", "Hinglish")).toBe("Hinglish");
   });
+  it("ignores English order details inside a Hindi call", () => {
+    expect(detectLanguage("last four digits 1177", "Hinglish")).toBe("Hinglish");
+    expect(detectLanguage("my order ID is 103", "Hindi")).toBe("Hindi");
+  });
+  it("obeys a request for a language", () => {
+    expect(detectLanguage("Can you please speak in Hindi", "English")).toBe("Hindi");
+    expect(detectLanguage("English में बात कीजिए", "Hinglish")).toBe("English");
+  });
   it("switches when the customer switches", () => {
     expect(detectLanguage("Can you tell me the return policy", "Hindi")).toBe("English");
   });

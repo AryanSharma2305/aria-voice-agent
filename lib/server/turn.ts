@@ -2,7 +2,7 @@
 // Read this file first: everything else is a helper for it.
 import { detectLanguage } from "@/lib/language";
 import { checkSentence, takeSentences } from "@/lib/server/guard";
-import { buildSystemPrompt, LINES } from "@/lib/server/prompt";
+import { buildSystemPrompt, languageReminder, LINES } from "@/lib/server/prompt";
 import { chatStream, ProviderError, speak, type ChatMessage } from "@/lib/server/sarvam";
 import type { Store } from "@/lib/server/store";
 import { runTool, TOOL_DEFINITIONS } from "@/lib/server/tools";
@@ -129,7 +129,10 @@ export async function runTurn(
   async function think(): Promise<boolean> {
     let transferred = false;
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const stream = chatStream([{ role: "system", content: buildSystemPrompt(settings, language) }, ...toChatHistory(messages)], {
+      const history = toChatHistory(messages);
+      const newest = history.findLast((m) => m.role === "user");
+      if (newest) newest.content += languageReminder(language); // for the AI only, never saved
+      const stream = chatStream([{ role: "system", content: buildSystemPrompt(settings, language) }, ...history], {
         tools: TOOL_DEFINITIONS,
         allowTools: !transferred && round < MAX_TOOL_ROUNDS - 1,
         maxTokens: settings.reply_length === "Short" ? 200 : 400,
