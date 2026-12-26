@@ -2,7 +2,7 @@
 
 Aria answers customer calls in the browser, in English, Hindi and Hinglish. She looks up orders, cancels them when policy allows, and hands over to a person when needed. A support manager controls how she speaks and reviews every call.
 
-**Live app:** _add your Vercel link here_
+**Live app:** https://aria-voice-agent-seven.vercel.app
 
 ## How it works
 
