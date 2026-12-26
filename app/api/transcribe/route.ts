@@ -1,4 +1,5 @@
 // Audio in, text out.
+import { z } from "zod";
 import { fail, findLiveCall, guarded } from "@/lib/server/http";
 import { transcribe } from "@/lib/server/sarvam";
 import { LANGUAGES } from "@/lib/settings";
@@ -11,8 +12,17 @@ export const POST = (request: Request) =>
     const audio = form?.get("audio");
     if (!(audio instanceof Blob) || audio.size === 0) return fail("No audio was received.", 400);
     if (audio.size > MAX_BYTES) return fail("That was a long message. Please say it in shorter parts.", 413);
-    if (!(await findLiveCall(form?.get("call_id")))) return fail("This call has ended. Please start a new one.", 410);
+    const id = form?.get("call_id");
+    if (typeof id !== "string" || !z.uuid().safeParse(id).success) return fail("This call has ended. Please start a new one.", 410);
 
+    // Check the call and transcribe at the same time, because every wait is heard as silence.
     const language = LANGUAGES.find((l) => l === form?.get("language")) ?? "Auto-detect";
-    return Response.json({ text: await transcribe(audio, language, request.signal) });
+    const stop = new AbortController();
+    const heard = transcribe(audio, language, AbortSignal.any([request.signal, stop.signal]));
+    heard.catch(() => {}); // handled by the await below
+    if (!(await findLiveCall(id))) {
+      stop.abort();
+      return fail("This call has ended. Please start a new one.", 410);
+    }
+    return Response.json({ text: await heard });
   });

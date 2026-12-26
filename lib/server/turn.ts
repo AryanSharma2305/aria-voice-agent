@@ -70,19 +70,20 @@ export async function correctInterruptedReply(store: Store, call: Call, messages
 export async function runTurn(
   store: Store,
   call: Call,
+  messages: Message[],
   input: TurnInput,
   send: (event: TurnEvent) => void,
   signal: AbortSignal,
 ): Promise<void> {
   const { settings, kind } = input;
-  const messages = await store.listMessages(call.id);
   await correctInterruptedReply(store, call, messages, input.heard);
 
   // 1. Which language should this reply be in?
   const detected = kind === "speech" ? detectLanguage(input.text, call.language) : call.language;
   const language: Language = settings.language === "Auto-detect" ? (detected ?? "English") : settings.language;
 
-  // 2. Save what the customer said before doing anything else.
+  // 2. Start saving what the customer said. The AI starts thinking meanwhile, but
+  //    no tool runs and no reply is stored until this save has succeeded.
   const patch: Partial<Call> = { settings, language: kind === "speech" ? detected : call.language };
   if (kind === "speech") patch.turn = call.turn + 1;
   Object.assign(call, patch);
@@ -92,7 +93,8 @@ export async function runTurn(
     messages.push({ ...row, id: 0, created_at: new Date().toISOString() });
     saves.push(store.addMessage(row));
   }
-  await Promise.all(saves);
+  const saved = Promise.all(saves);
+  saved.catch(() => {}); // the error is raised wherever we await it
 
   // 3. A speaking queue. Each sentence starts being turned into audio at once,
   //    but audio is always sent in the right order.
@@ -118,6 +120,7 @@ export async function runTurn(
     handedOff = await think();
   }
   await queue;
+  await saved;
 
   // 5. Save the reply, unless the customer has already moved on to another turn.
   if (!signal.aborted && (await store.getCall(call.id))?.turn === call.turn) {
@@ -156,6 +159,7 @@ export async function runTurn(
       const slow = toolCalls.some((t) => t.function.name !== "transfer_to_human");
       if (spoken.length === 0 && slow) say(LINES.checking[language]);
 
+      await saved;
       const rows: Omit<Message, "id" | "created_at">[] = [
         { call_id: call.id, turn: call.turn, role: "assistant", content: "", tool_calls: toolCalls, tool_call_id: null, tool_name: null },
       ];

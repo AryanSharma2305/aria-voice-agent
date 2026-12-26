@@ -19,7 +19,7 @@ Cost of this choice: the yes check uses word lists, so Aria sometimes asks twice
 
 **3. Plain web requests, not a WebSocket server.**
 The browser detects the end of speech and sends one clip. This runs on Vercel's free plan with nothing to keep alive. I rejected live streaming transcription because it needs a server that stays connected.
-Cost of this choice: transcription starts only after the customer stops, which adds roughly half a second.
+Cost of this choice: a clip must be sent before it can be transcribed. To hide that wait, the browser sends it 200 ms into the pause and throws the result away if the customer carries on, so some clips are transcribed twice.
 
 ## One thing the AI got wrong, and how I caught it
 

@@ -36,7 +36,7 @@ async function turn(text: string, replies: Reply[], extra: { settings?: Partial<
   const events: TurnEvent[] = [];
   const call = (await store.getCall(id)) as Call;
   const settings = { ...DEFAULT_SETTINGS, ...extra.settings };
-  await runTurn(store, call, { kind: "speech", text, settings, heard: extra.heard ?? null }, (e) => events.push(e), new AbortController().signal);
+  await runTurn(store, call, await store.listMessages(id), { kind: "speech", text, settings, heard: extra.heard ?? null }, (e) => events.push(e), new AbortController().signal);
   return { events, said: events.flatMap((e) => (e.type === "text" ? [e.text] : [])).join(" ") };
 }
 

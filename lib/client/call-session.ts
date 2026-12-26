@@ -31,6 +31,7 @@ export const IDLE: CallView = { status: "idle", label: "", lines: [], handoff: n
 
 // Tuning. These numbers decide how the call feels.
 const PAUSE_MS = 500; // silence that means "I have finished talking"
+const EARLY_MS = 200; // after this much silence, start transcribing just in case
 const SILENCE_MS = 10_000; // quiet time before Aria checks in, then before she hangs up
 const NO_REPLY_MS = 20_000; // give up on the server after this
 const LISTENING = { positiveSpeechThreshold: 0.5, negativeSpeechThreshold: 0.35, minSpeechMs: 160 };
@@ -62,6 +63,10 @@ export class CallSession {
   private customerSpeaking = false;
   private hearing: Promise<void> = Promise.resolve(); // turns speech into text in order
   private waitingForText = 0;
+  private frames: Float32Array[] = []; // microphone sound, kept for early transcription
+  private inSpeech = false;
+  private quietMs = 0;
+  private early: Promise<string> | null = null; // text requested before the pause was over
   private silenceTimer = 0;
   private checkedIn = false;
   private over = false;
@@ -143,9 +148,16 @@ export class CallSession {
       redemptionMs: PAUSE_MS,
       preSpeechPadMs: 300,
       getStream: async () => this.mic!,
-      onSpeechStart: () => window.clearTimeout(this.silenceTimer),
+      onFrameProcessed: ({ isSpeech }, frame) => this.guessTheEnd(isSpeech, frame),
+      onSpeechStart: () => {
+        this.inSpeech = true;
+        window.clearTimeout(this.silenceTimer);
+      },
       onSpeechRealStart: () => this.customerStarted(),
-      onVADMisfire: () => this.carryOn(), // too short to be speech
+      onVADMisfire: () => {
+        this.forgetSpeech();
+        this.carryOn(); // too short to be speech
+      },
       onSpeechEnd: (audio) => this.customerStopped(audio),
     }).catch((error) => {
       console.error(error);
@@ -203,22 +215,55 @@ export class CallSession {
     this.update({ status: "listening" });
   }
 
+  /**
+   * We wait PAUSE_MS to be sure the customer has finished. Instead of wasting that
+   * time, start transcribing after EARLY_MS. If they carry on talking, throw it away.
+   */
+  private guessTheEnd(speech: number, frame: Float32Array) {
+    this.frames.push(frame.slice());
+    if (!this.inSpeech) {
+      this.frames = this.frames.slice(-10); // about 300 ms, so the first word is not clipped
+      return;
+    }
+    if (speech >= LISTENING.negativeSpeechThreshold) {
+      this.quietMs = 0;
+      this.early = null;
+      return;
+    }
+    this.quietMs += (frame.length / 16_000) * 1000;
+    if (this.quietMs < EARLY_MS || this.early || !this.customerSpeaking) return;
+    const audio = new Float32Array(this.frames.reduce((n, f) => n + f.length, 0));
+    this.frames.reduce((at, f) => (audio.set(f, at), at + f.length), 0);
+    this.early = this.transcribe(audio);
+    this.early.catch(() => {}); // if it fails, customerStopped() reports it
+  }
+
+  private forgetSpeech() {
+    this.frames = [];
+    this.inSpeech = false;
+    this.quietMs = 0;
+    this.early = null;
+  }
+
   private customerStopped(audio: Float32Array) {
+    const text = this.early ?? this.transcribe(audio);
+    text.catch(() => {}); // reported below, when its turn comes
+    this.forgetSpeech();
     this.customerSpeaking = false;
     const stoppedAt = performance.now() - PAUSE_MS;
     this.waitingForText++;
     this.update({ status: "thinking" });
     // One at a time, so two quick sentences can never swap places.
     this.hearing = this.hearing.then(async () => {
-      let text = "";
+      let words = "";
       try {
-        text = await this.transcribe(audio);
+        words = await text;
       } catch (error) {
         if (!this.over) this.update({ error: (error as Error).message });
       }
       this.waitingForText--;
       if (this.over) return;
-      if (text) void this.reply("speech", text, stoppedAt);
+      if (words) void this.reply("speech", words, stoppedAt);
       else this.carryOn(); // it was only noise
     });
   }
