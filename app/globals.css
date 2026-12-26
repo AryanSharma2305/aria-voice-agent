@@ -32,6 +32,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 14px 24px; background: var(--ink); color: #fff; }
 .brand { color: #c9dbd4; } .brand b { color: #fff; font-size: 18px; margin-right: 4px; }
 .desk { display: grid; grid-template-columns: 300px minmax(0, 1fr) 300px; gap: 16px; padding: 16px 24px; align-items: start; max-width: 1440px; margin: 0 auto; }
+.desk[hidden] { display: none; }
+.middle { display: grid; gap: 16px; min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
 .card > header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
 
@@ -94,6 +96,37 @@ textarea { font-weight: 400; margin-top: 4px; resize: vertical; }
 @media (max-width: 1100px) { .desk { grid-template-columns: 280px minmax(0, 1fr); } .desk > :last-child { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .desk { grid-template-columns: minmax(0, 1fr); padding: 12px; }
-  .desk .call { order: -1; height: 78vh; }
+  .desk .middle { order: -1; } .desk .call { height: 78vh; }
   .top { padding: 12px; }
 }
+
+/* Records and history */
+.tabs { display: flex; gap: 4px; }
+.tabs button { background: none; border: 0; color: #c9dbd4; padding: 7px 14px; }
+.tabs button[aria-current] { background: #fff; color: var(--ink); font-weight: 600; }
+.history, .dash { max-width: 1280px; margin: 0 auto; padding: 16px 24px; }
+.history.split { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
+.calls { margin-top: 8px; }
+.calls button { width: 100%; text-align: left; display: grid; gap: 2px; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 8px; }
+.calls button:hover, .calls button.open { background: var(--brand-tint); }
+.tag.resolved { color: var(--brand); } .tag.escalated { color: var(--amber); } .tag.unresolved { color: var(--warm); }
+.record { display: grid; gap: 12px; }
+.record-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 24px; }
+.record pre { background: #f3f5f4; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+.record summary { cursor: pointer; color: var(--brand); }
+.transcript.full { overflow: visible; }
+
+/* Dashboard */
+.dash { display: grid; gap: 16px; }
+.dash .choices span { background: var(--card); } .dash .choices input:checked + span { background: var(--brand); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.tiles .card { display: grid; align-content: start; } .tiles b { font-size: 34px; line-height: 1.25; font-weight: 650; }
+.dash-columns { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+.follow li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.follow li:first-child { border-top: 0; } .follow li > button { white-space: nowrap; }
+.bars { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.bars thead { position: absolute; clip-path: inset(50%); }
+.bars tbody th { text-align: left; font-weight: 400; white-space: nowrap; padding: 6px 12px 6px 0; width: 1%; }
+.bars td { padding: 6px 0; white-space: nowrap; } .bars tr:hover i { background: var(--ink); }
+.bars i { display: inline-block; height: 16px; background: var(--brand); border-radius: 0 4px 4px 0; vertical-align: middle; margin-right: 4px; }
+@media (max-width: 900px) { .history.split, .dash-columns { grid-template-columns: minmax(0, 1fr); } .history.split .record { order: -1; } .history, .dash { padding: 12px; } }
