@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "predev": "node scripts/copy-vad-assets.mjs",
-    "prebuild": "node scripts/copy-vad-assets.mjs"
+    "prebuild": "node scripts/copy-vad-assets.mjs",
+    "fake": "node scripts/fake-sarvam.mjs",
+    "dev:fake": "node scripts/dev-fake.mjs"
   },
   "dependencies": {
     "@ricky0123/vad-web": "^0.0.31",
