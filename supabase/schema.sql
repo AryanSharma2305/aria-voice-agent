@@ -51,3 +51,7 @@ create index calls_started_at on calls (started_at);
 alter table orders enable row level security;
 alter table calls enable row level security;
 alter table messages enable row level security;
+
+-- Newer Supabase projects do not give the server key table access by default.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on orders, calls, messages to service_role;
